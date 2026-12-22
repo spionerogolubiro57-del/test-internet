@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест скорости интернета — Windows 7 Aero</title>
+    <style>
+        :root {
+            --aero-glass-bg: rgba(235, 246, 255, 0.56);
+            --aero-glass-strong: rgba(248, 252, 255, 0.78);
+            --aero-glass-dark: rgba(16, 48, 82, 0.42);
+            --aero-border-outer: rgba(14, 52, 92, 0.55);
+            --aero-border-inner: rgba(255, 255, 255, 0.88);
+            --text-dark: #0f2439;
+            --text-muted: #2c4a68;
+            --accent-blue: #0066cc;
+            --accent-cyan: #0088cc;
+            --win7-green-top: #7ef27e;
+            --win7-green-mid: #28c828;
+            --win7-green-bot: #179e17;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text-dark);
+            background-color: #0b4a8c;
+            background-image:
+                radial-gradient(ellipse at 18% 12%, rgba(140, 232, 255, 0.85) 0%, rgba(45, 165, 235, 0.35) 36%, transparent 68%),
+                radial-gradient(ellipse at 85% 88%, rgba(0, 198, 255, 0.55) 0%, rgba(11, 74, 140, 0.2) 45%, transparent 72%),
+                linear-gradient(155deg, #1b88d8 0%, #0d5aa7 45%, #073366 100%);
+            background-attachment: fixed;
+            padding: 24px 16px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Фирменные световые полосы Windows 7 Aurora на фоне */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -20%;
+            pointer-events: none;
+            background:
+                linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.16) 44%, rgba(180, 240, 255, 0.24) 48%, transparent 56%),
+                linear-gradient(118deg, transparent 58%, rgba(255, 255, 255, 0.09) 64%, transparent 70%);
+            z-index: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 880px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Чистая стеклянная панель Windows 7 Aero */
+        .aero-panel {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.72) 0%,
+                rgba(232, 246, 255, 0.54) 48%,
+                rgba(212, 236, 252, 0.62) 100%
+            );
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            border: 1px solid var(--aero-border-outer);
+            border-radius: 10px;
+            box-shadow:
+                inset 0 1px 0 var(--aero-border-inner),
+                inset 0 0 18px rgba(255, 255, 255, 0.45),
+                0 10px 28px rgba(4, 24, 52, 0.36);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Диагональный стеклянный блик Aero */
+        .aero-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -15%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                115deg,
+                rgba(255, 255, 255, 0.34) 0%,
+                rgba(255, 255, 255, 0.08) 55%,
+                transparent 56%
+            );
+            pointer-events: none;
+        }
+
+        /* Шапка с баннером-логотипом */
+        .header-panel {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .banner-wrap {
+            width: 100%;
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.9),
+                0 4px 14px rgba(5, 32, 68, 0.32);
+            background: linear-gradient(180deg, #1b88d8 0%, #0d5aa7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .banner-img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 2px 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .server-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.68);
+            border: 1px solid rgba(25, 85, 145, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            font-size: 0.86rem;
+            color: var(--text-dark);
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #9aff9a, #17a817);
+            border: 1px solid #0e6b0e;
+            box-shadow: 0 0 6px rgba(40, 200, 40, 0.7);
+            flex-shrink: 0;
+        }
+
+        .status-dot.busy {
+            background: radial-gradient(circle at 35% 35%, #8ce8ff, #0078d7);
+            border-color: #004c8c;
+            box-shadow: 0 0 8px rgba(0, 140, 255, 0.85);
+        }
+
+        .status-dot.error {
+            background: radial-gradient(circle at 35% 35%, #ff9a9a, #d92626);
+            border-color: #8c0e0e;
+            box-shadow: 0 0 6px rgba(217, 38, 38, 0.75);
+        }
+
+        /* Карточки 3 этапов замера */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(235, 246, 255, 0.76) 100%);
+            border: 1px solid rgba(30, 90, 150, 0.38);
+            border-radius: 8px;
+            padding: 15px 14px;
+            box-shadow:
+                inset 0 1px 0 #ffffff,
+                0 2px 6px rgba(10, 42, 82, 0.14);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .step-card.active {
+            background: linear-gradient(180deg, #ffffff 0%, #dff2ff 100%);
+            border-color: #0078d7;
+            box-shadow:
+                inset 0 1px 0 #ffffff,
+                0 0 0 2px rgba(0, 120, 215, 0.28),
+                0 4px 12px rgba(0, 95, 180, 0.22);
+        }
+
+        .step-card.done {
+            border-color: rgba(28, 155, 45, 0.55);
+        }
+
+        .step-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .step-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #0c2b4b;
+        }
+
+        .step-badge {
+            font-size: 0.74rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(15, 55, 100, 0.08);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .step-card.active .step-badge {
+            background: #0078d7;
+            color: #ffffff;
+        }
+
+        .step-card.done .step-badge {
+            background: #1ea82e;
+            color: #ffffff;
+        }
+
+        .step-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            line-height: 1.35;
+        }
+
+        .step-reading {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .step-value {
+            font-size: 2.05rem;
+            font-weight: 700;
+            color: #07284a;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .step-unit {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Блок управления и прогресса Windows 7 */
+        .control-box {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(30, 90, 150, 0.35);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            position: relative;
+            z-index: 1;
+        }
+
+        .control-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .live-status-wrap {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .live-phase {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #0a2a4a;
+            margin-bottom: 3px;
+        }
+
+        .live-hint {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        /* Классическая глянцевая кнопка Windows 7 */
+        .win7-btn {
+            position: relative;
+            padding: 10px 26px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: #0b2239;
+            background: linear-gradient(
+                180deg,
+                #f8fcff 0%,
+                #e3f1fc 49%,
+                #cbe4f8 50%,
+                #dceefc 100%
+            );
+            border: 1px solid #3c7fb1;
+            border-radius: 5px;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                0 1px 3px rgba(0, 35, 75, 0.22);
+            cursor: pointer;
+            transition: all 0.16s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .win7-btn:hover:not(:disabled) {
+            background: linear-gradient(
+                180deg,
+                #ffffff 0%,
+                #e5f4ff 49%,
+                #bfe3ff 50%,
+                #d6eeff 100%
+            );
+            border-color: #2468a2;
+            box-shadow:
+                inset 0 1px 0 #ffffff,
+                0 0 8px rgba(60, 165, 255, 0.55);
+        }
+
+        .win7-btn:active:not(:disabled) {
+            background: linear-gradient(
+                180deg,
+                #c5e2f8 0%,
+                #b0d6f5 50%,
+                #cce7fc 100%
+            );
+            box-shadow: inset 0 1px 3px rgba(0, 45, 90, 0.35);
+        }
+
+        .win7-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* Фирменный зелёный прогресс-бар Windows 7 */
+        .win7-progress-track {
+            width: 100%;
+            height: 22px;
+            background: linear-gradient(180deg, #cfd6de 0%, #eef2f6 50%, #dce2e8 100%);
+            border: 1px solid #7d8d9e;
+            border-radius: 4px;
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.18),
+                0 1px 0 rgba(255, 255, 255, 0.85);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .win7-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(
+                180deg,
+                #a8f8a8 0%,
+                #4ee04e 48%,
+                #1ec41e 50%,
+                #35d435 100%
+            );
+            border-right: 1px solid #168c16;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            transition: width 0.15s ease-out;
+            position: relative;
+        }
+
+        .win7-progress-fill::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 60px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            animation: win7Shine 1.8s infinite linear;
+        }
+
+        @keyframes win7Shine {
+            0% { left: -60px; }
+            100% { left: 100%; }
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* График активности в стиле Диспетчера задач Windows 7 */
+        .monitor-wrap {
+            margin-top: 14px;
+            background: #041308;
+            border: 1px solid #2b4a68;
+            border-radius: 6px;
+            padding: 8px 10px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+            position: relative;
+            z-index: 1;
+        }
+
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #7ee88e;
+            margin-bottom: 4px;
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        #speedChart {
+            width: 100%;
+            height: 86px;
+            display: block;
+        }
+
+        /* Итоговая табличка оценки интернета */
+        .verdict-card {
+            margin-top: 16px;
+            border-radius: 8px;
+            border: 1px solid rgba(25, 110, 50, 0.55);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(235, 252, 240, 0.9) 100%);
+            box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(8, 40, 75, 0.16);
+            overflow: hidden;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .verdict-card.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .verdict-card.grade-bad {
+            border-color: rgba(185, 35, 35, 0.6);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 236, 236, 0.92) 100%);
+        }
+
+        .verdict-card.grade-poor {
+            border-color: rgba(205, 115, 20, 0.6);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 245, 230, 0.92) 100%);
+        }
+
+        .verdict-card.grade-normal {
+            border-color: rgba(0, 110, 200, 0.6);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(234, 246, 255, 0.92) 100%);
+        }
+
+        .verdict-header {
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border-bottom: 1px solid rgba(20, 65, 110, 0.14);
+        }
+
+        .verdict-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+            border: 2px solid #1b7e2d;
+            color: #1b7e2d;
+            background: #e6faea;
+        }
+
+        .grade-bad .verdict-icon {
+            border-color: #c62828;
+            color: #c62828;
+            background: #ffebee;
+        }
+
+        .grade-poor .verdict-icon {
+            border-color: #d97706;
+            color: #d97706;
+            background: #fffbeb;
+        }
+
+        .grade-normal .verdict-icon {
+            border-color: #0078d7;
+            color: #0078d7;
+            background: #e3f2fd;
+        }
+
+        .verdict-title {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #0b2540;
+            margin-bottom: 3px;
+        }
+
+        .verdict-subtitle {
+            font-size: 0.88rem;
+            color: #24425e;
+            line-height: 1.4;
+        }
+
+        .verdict-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .verdict-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        .verdict-table th {
+            text-align: left;
+            padding: 9px 16px;
+            background: rgba(15, 65, 115, 0.06);
+            color: #2c4a68;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(20, 65, 110, 0.12);
+        }
+
+        .verdict-table td {
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(20, 65, 110, 0.08);
+            color: #0f2439;
+        }
+
+        .verdict-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .val-highlight {
+            font-weight: 700;
+            color: #005bb5;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .score-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(0, 102, 204, 0.12);
+            color: #0052a3;
+            font-weight: 700;
+            font-size: 0.78rem;
+            margin-right: 6px;
+        }
+
+        /* Блок ошибки */
+        .error-box {
+            margin-top: 14px;
+            padding: 13px 16px;
+            border-radius: 7px;
+            background: linear-gradient(180deg, #fff5f5 0%, #ffe3e3 100%);
+            border: 1px solid #d9534f;
+            color: #7a1515;
+            font-size: 0.88rem;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-box.visible {
+            display: block;
+        }
+
+        /* Нижняя панель технических сведений о браузере и экране */
+        .diag-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .diag-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #0b2847;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        .win7-btn-sm {
+            padding: 6px 14px;
+            font-size: 0.82rem;
+        }
+
+        .diag-grid {
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(30, 90, 150, 0.35);
+            border-radius: 7px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+
+        .diag-row {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 12px;
+            padding: 8px 14px;
+            border-bottom: 1px solid rgba(25, 75, 130, 0.1);
+            font-size: 0.84rem;
+            align-items: baseline;
+        }
+
+        .diag-row:nth-child(even) {
+            background: rgba(225, 241, 255, 0.42);
+        }
+
+        .diag-row:last-child {
+            border-bottom: none;
+        }
+
+        .diag-key {
+            color: #365778;
+            font-weight: 600;
+        }
+
+        .diag-val {
+            color: #0b2239;
+            font-family: Consolas, "Segoe UI", monospace;
+            word-break: break-word;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 680px) {
+            .steps-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .win7-btn {
+                width: 100%;
+                text-align: center;
+            }
+            .win7-btn-sm {
+                width: auto;
+            }
+            .diag-row {
+                grid-template-columns: 1fr;
+                gap: 2px;
+                padding: 8px 12px;
+            }
+            .verdict-table th,
+            .verdict-table td {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Шапка с баннером по ссылке GitHub -->
+        <header class="aero-panel header-panel">
+            <div class="banner-wrap">
+                <img
+                    class="banner-img"
+                    src="https://github.com/spionerogolubiro57-del/test-internet/blob/main/image_36a59bad.jpg?raw=true"
+                    alt="Тест скорости — Проверка скорости интернета"
+                />
+            </div>
+            <div class="header-bar">
+                <div class="server-pill">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span>Узел замера: <strong>Москва — HOSTKEY (spd-rudp.hostkey.ru)</strong></span>
+                </div>
+                <div class="server-pill">
+                    <span>Статус: <strong id="statusText">Готов к проверке</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Основная стеклянная панель замера -->
+        <main class="aero-panel">
+            <div class="steps-grid">
+                <div class="step-card" id="cardDownload">
+                    <div>
+                        <div class="step-top">
+                            <span class="step-title">1. Входящая скорость</span>
+                            <span class="step-badge" id="badgeDownload">Ожидание</span>
+                        </div>
+                        <p class="step-desc">Загрузка файлов и видео на ваше устройство (4 потока).</p>
+                    </div>
+                    <div class="step-reading">
+                        <span class="step-value" id="valDownload">—</span>
+                        <span class="step-unit">Мбит/с</span>
+                    </div>
+                </div>
+
+                <div class="step-card" id="cardUpload">
+                    <div>
+                        <div class="step-top">
+                            <span class="step-title">2. Исходящая скорость</span>
+                            <span class="step-badge" id="badgeUpload">Ожидание</span>
+                        </div>
+                        <p class="step-desc">Отправка данных и файлов в сеть (3 потока).</p>
+                    </div>
+                    <div class="step-reading">
+                        <span class="step-value" id="valUpload">—</span>
+                        <span class="step-unit">Мбит/с</span>
+                    </div>
+                </div>
+
+                <div class="step-card" id="cardPing">
+                    <div>
+                        <div class="step-top">
+                            <span class="step-title">3. Пинг (задержка)</span>
+                            <span class="step-badge" id="badgePing">Ожидание</span>
+                        </div>
+                        <p class="step-desc">Время отклика сервера в миллисекундах.</p>
+                    </div>
+                    <div class="step-reading">
+                        <span class="step-value" id="valPing">—</span>
+                        <span class="step-unit">мс</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель запуска и прогресс-бар Windows 7 -->
+            <div class="control-box">
+                <div class="control-row">
+                    <div class="live-status-wrap">
+                        <div class="live-phase" id="livePhase">Нажмите «Начать проверку»</div>
+                        <div class="live-hint" id="liveHint">Тест по очереди измерит входящую скорость, исходящую скорость и пинг.</div>
+                    </div>
+                    <button class="win7-btn" id="startBtn">Начать проверку</button>
+                </div>
+
+                <div class="win7-progress-track">
+                    <div class="win7-progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-meta">
+                    <span id="progressLabel">Прогресс: 0%</span>
+                    <span>Джиттер: <strong id="jitterVal">— мс</strong></span>
+                </div>
+            </div>
+
+            <!-- График в стиле Диспетчера задач Windows 7 -->
+            <div class="monitor-wrap">
+                <div class="monitor-header">
+                    <span id="monitorTitle">МОНИТОР СЕТЕВОЙ АКТИВНОСТИ</span>
+                    <span id="monitorPeak">0.0 Мбит/с</span>
+                </div>
+                <canvas id="speedChart"></canvas>
+            </div>
+
+            <!-- Ошибка сети -->
+            <div class="error-box" id="errorBox"></div>
+
+            <!-- Итоговая табличка оценки интернета -->
+            <section class="verdict-card" id="verdictCard">
+                <div class="verdict-header">
+                    <div class="verdict-icon" id="verdictIcon">i</div>
+                    <div>
+                        <div class="verdict-title" id="verdictTitle">Оценка соединения</div>
+                        <div class="verdict-subtitle" id="verdictSubtitle"></div>
+                    </div>
+                </div>
+                <div class="verdict-table-wrap">
+                    <table class="verdict-table">
+                        <thead>
+                            <tr>
+                                <th>Показатель</th>
+                                <th>Измеренное значение</th>
+                                <th>Баллы и оценка</th>
+                            </tr>
+                        </thead>
+                        <tbody id="verdictTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Сведения о системе, экране и браузере -->
+        <section class="aero-panel">
+            <div class="diag-header">
+                <h2 class="diag-title">Сведения о системе, экране и браузере</h2>
+                <button class="win7-btn win7-btn-sm" id="copyDiagBtn">Скопировать данные</button>
+            </div>
+            <div class="diag-grid" id="diagGrid"></div>
+        </section>
+    </div>
+
+    <script>
+        const SERVER_BASE = 'https://spd-rudp.hostkey.ru';
+
+        const startBtn = document.getElementById('startBtn');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+
+        const cardDownload = document.getElementById('cardDownload');
+        const cardUpload = document.getElementById('cardUpload');
+        const cardPing = document.getElementById('cardPing');
+
+        const badgeDownload = document.getElementById('badgeDownload');
+        const badgeUpload = document.getElementById('badgeUpload');
+        const badgePing = document.getElementById('badgePing');
+
+        const valDownload = document.getElementById('valDownload');
+        const valUpload = document.getElementById('valUpload');
+        const valPing = document.getElementById('valPing');
+        const jitterVal = document.getElementById('jitterVal');
+
+        const livePhase = document.getElementById('livePhase');
+        const liveHint = document.getElementById('liveHint');
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+
+        const monitorTitle = document.getElementById('monitorTitle');
+        const monitorPeak = document.getElementById('monitorPeak');
+        const canvas = document.getElementById('speedChart');
+        const ctx = canvas.getContext('2d');
+
+        const errorBox = document.getElementById('errorBox');
+        const verdictCard = document.getElementById('verdictCard');
+        const verdictIcon = document.getElementById('verdictIcon');
+        const verdictTitle = document.getElementById('verdictTitle');
+        const verdictSubtitle = document.getElementById('verdictSubtitle');
+        const verdictTableBody = document.getElementById('verdictTableBody');
+
+        const diagGrid = document.getElementById('diagGrid');
+        const copyDiagBtn = document.getElementById('copyDiagBtn');
+
+        let isRunning = false;
+        let chartPoints = [];
+        let chartUnit = 'Мбит/с';
+        let lastResults = {
+            download: 'не измерена',
+            upload: 'не измерена',
+            ping: 'не измерен',
+            testId: 'не выполнено'
+        };
+
+        // Настройка графика в стиле Диспетчера задач Windows 7
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawChart();
+        }
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            renderDiagnostics();
+        });
+        resizeCanvas();
+
+        function drawChart() {
+            const rect = canvas.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            ctx.fillStyle = '#041308';
+            ctx.fillRect(0, 0, w, h);
+
+            // Тёмно-зелёная сетка Диспетчера задач
+            ctx.strokeStyle = '#0f3d1c';
+            ctx.lineWidth = 1;
+            const step = 18;
+            for (let x = 0; x < w; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y < h; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            if (chartPoints.length < 2) return;
+
+            const maxVal = Math.max(...chartPoints, 10) * 1.15;
+            const stepX = w / Math.max(chartPoints.length - 1, 35);
+
+            ctx.beginPath();
+            chartPoints.forEach((v, i) => {
+                const x = i * stepX;
+                const y = h - (v / maxVal) * (h - 8) - 4;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+
+            ctx.strokeStyle = '#33ff57';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+        }
+
+        function setProgress(pct) {
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+            progressFill.style.width = clamped + '%';
+            progressLabel.textContent = `Прогресс: ${clamped}%`;
+        }
+
+        function formatSpeed(mbps) {
+            return mbps < 10 ? mbps.toFixed(2) : mbps.toFixed(1);
+        }
+
+        // 1. Входящая скорость (4 параллельных потока до HOSTKEY Москва)
+        async function measureDownload() {
+            cardDownload.classList.add('active');
+            badgeDownload.textContent = 'Идёт замер...';
+            livePhase.textContent = 'Этап 1 из 3: Проверка входящей скорости';
+            liveHint.textContent = 'Скачиваем тестовый поток с сервера Москва — HOSTKEY в 4 потока...';
+            statusText.textContent = 'Замер входящей скорости';
+            monitorTitle.textContent = 'ВХОДЯЩИЙ ТРАФИК (4 ПОТОКА)';
+            chartPoints = [];
+            chartUnit = 'Мбит/с';
+
+            const duration = 6000;
+            const streams = 4;
+            const startTime = performance.now();
+            let bytesInWindow = 0;
+            let lastSampleTime = startTime;
+            const samples = [];
+            const controllers = [];
+
+            const worker = async (idx) => {
+                const ctrl = new AbortController();
+                controllers.push(ctrl);
+                try {
+                    while (performance.now() - startTime < duration) {
+                        const url = `${SERVER_BASE}/garbage?ckSize=20&r=${idx}_${Math.random()}`;
+                        const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+                        if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+                        const reader = res.body.getReader();
+                        while (true) {
+                            if (performance.now() - startTime >= duration) {
+                                ctrl.abort();
+                                break;
+                            }
+                            const { done, value } = await reader.read();
+                            if (done) break;
+                            bytesInWindow += value.byteLength;
+                        }
+                    }
+                } catch (e) {
+                    if (e.name !== 'AbortError') throw e;
+                }
+            };
+
+            const sampler = setInterval(() => {
+                const now = performance.now();
+                const elapsed = now - startTime;
+                setProgress((elapsed / duration) * 38);
+
+                if (now - lastSampleTime >= 160) {
+                    const sec = (now - lastSampleTime) / 1000;
+                    const mbps = (bytesInWindow * 8) / (sec * 1_000_000);
+                    if (mbps > 0) {
+                        samples.push(mbps);
+                        chartPoints.push(mbps);
+                        valDownload.textContent = formatSpeed(mbps);
+                        const peak = Math.max(...samples);
+                        monitorPeak.textContent = `Пик: ${formatSpeed(peak)} Мбит/с`;
+                        drawChart();
+                    }
+                    bytesInWindow = 0;
+                    lastSampleTime = now;
+                }
+            }, 100);
+
+            try {
+                await Promise.all(Array.from({ length: streams }, (_, i) => worker(i)));
+            } finally {
+                clearInterval(sampler);
+                controllers.forEach(c => { try { c.abort(); } catch (_) {} });
+            }
+
+            if (samples.length === 0) {
+                throw new Error('Не удалось получить поток данных от сервера HOSTKEY.');
+            }
+
+            // Отбрасываем первые 20% замеров на разгон TCP
+            const steady = samples.slice(Math.floor(samples.length * 0.2));
+            const avg = (steady.length ? steady : samples).reduce((a, b) => a + b, 0) / (steady.length || samples.length);
+
+            valDownload.textContent = formatSpeed(avg);
+            cardDownload.classList.remove('active');
+            cardDownload.classList.add('done');
+            badgeDownload.textContent = 'Готово ✓';
+            return avg;
+        }
+
+        // 2. Исходящая скорость (3 параллельных потока до HOSTKEY Москва)
+        async function measureUpload() {
+            cardUpload.classList.add('active');
+            badgeUpload.textContent = 'Идёт замер...';
+            livePhase.textContent = 'Этап 2 из 3: Проверка исходящей скорости';
+            liveHint.textContent = 'Отправляем тестовые пакеты данных на сервер Москва — HOSTKEY в 3 потока...';
+            statusText.textContent = 'Замер исходящей скорости';
+            monitorTitle.textContent = 'ИСХОДЯЩИЙ ТРАФИК (3 ПОТОКА)';
+            chartPoints = [];
+            chartUnit = 'Мбит/с';
+
+            const duration = 6000;
+            const streams = 3;
+            const startTime = performance.now();
+            let bytesSentWindow = 0;
+            let lastSampleTime = startTime;
+            const samples = [];
+
+            const payload = new Uint8Array(512 * 1024);
+            for (let i = 0; i < payload.length; i += 4096) {
+                payload[i] = (i * 17) & 255;
+            }
+
+            const worker = async (idx) => {
+                while (performance.now() - startTime < duration) {
+                    const url = `${SERVER_BASE}/empty?r=${idx}_${Math.random()}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        body: payload,
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    bytesSentWindow += payload.byteLength;
+                }
+            };
+
+            const sampler = setInterval(() => {
+                const now = performance.now();
+                const elapsed = now - startTime;
+                setProgress(38 + (elapsed / duration) * 38);
+
+                if (now - lastSampleTime >= 180) {
+                    const sec = (now - lastSampleTime) / 1000;
+                    const mbps = (bytesSentWindow * 8) / (sec * 1_000_000);
+                    if (mbps > 0) {
+                        samples.push(mbps);
+                        chartPoints.push(mbps);
+                        valUpload.textContent = formatSpeed(mbps);
+                        const peak = Math.max(...samples);
+                        monitorPeak.textContent = `Пик: ${formatSpeed(peak)} Мбит/с`;
+                        drawChart();
+                    }
+                    bytesSentWindow = 0;
+                    lastSampleTime = now;
+                }
+            }, 100);
+
+            try {
+                await Promise.all(Array.from({ length: streams }, (_, i) => worker(i)));
+            } finally {
+                clearInterval(sampler);
+            }
+
+            if (samples.length === 0) {
+                throw new Error('Не удалось отправить данные на сервер HOSTKEY.');
+            }
+
+            const steady = samples.slice(Math.floor(samples.length * 0.2));
+            const avg = (steady.length ? steady : samples).reduce((a, b) => a + b, 0) / (steady.length || samples.length);
+
+            valUpload.textContent = formatSpeed(avg);
+            cardUpload.classList.remove('active');
+            cardUpload.classList.add('done');
+            badgeUpload.textContent = 'Готово ✓';
+            return avg;
+        }
+
+        // 3. Пинг и джиттер (10 замеров до HOSTKEY Москва)
+        async function measurePing() {
+            cardPing.classList.add('active');
+            badgePing.textContent = 'Идёт замер...';
+            livePhase.textContent = 'Этап 3 из 3: Измерение пинга и стабильности';
+            liveHint.textContent = 'Отправляем серию контрольных запросов до Москвы...';
+            statusText.textContent = 'Замер пинга';
+            monitorTitle.textContent = 'ВРЕМЯ ОТКЛИКА (ПИНГ, МС)';
+            chartPoints = [];
+            chartUnit = 'мс';
+
+            const count = 10;
+            const pings = [];
+
+            for (let i = 0; i < count; i++) {
+                setProgress(76 + ((i + 1) / count) * 24);
+                const t0 = performance.now();
+                const res = await fetch(`${SERVER_BASE}/empty?ping=${i}_${Math.random()}`, {
+                    method: 'GET',
+                    cache: 'no-store'
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rtt = performance.now() - t0;
+
+                if (i > 0) pings.push(rtt);
+                chartPoints.push(rtt);
+                valPing.textContent = Math.round(rtt);
+                monitorPeak.textContent = `Текущий: ${Math.round(rtt)} мс`;
+                drawChart();
+
+                await new Promise(r => setTimeout(r, 110));
+            }
+
+            const minPing = Math.min(...pings);
+            const avgPing = pings.reduce((a, b) => a + b, 0) / pings.length;
+
+            let jitterSum = 0;
+            for (let i = 1; i < pings.length; i++) {
+                jitterSum += Math.abs(pings[i] - pings[i - 1]);
+            }
+            const jitter = pings.length > 1 ? jitterSum / (pings.length - 1) : 0;
+
+            const finalPing = Math.round((minPing + avgPing) / 2);
+            valPing.textContent = finalPing;
+            jitterVal.textContent = `${jitter.toFixed(1)} мс`;
+
+            cardPing.classList.remove('active');
+            cardPing.classList.add('done');
+            badgePing.textContent = 'Готово ✓';
+
+            return { ping: finalPing, jitter };
+        }
+
+        // Подсчёт оценки по всем 3 показателям без искусственного занижения
+        function evaluateConnectionQuality(down, up, ping) {
+            let downScore = 0;
+            let downNote = 'Очень низкая (хватит только для текста и 144p)';
+            if (down >= 40) {
+                downScore = 3;
+                downNote = 'Высокая (подходит для 2K/4K видео и быстрых загрузок)';
+            } else if (down >= 10) {
+                downScore = 2;
+                downNote = 'Нормальная (хватает для 720p/1080p)';
+            } else if (down >= 2) {
+                downScore = 1;
+                downNote = 'Низкая (хватит для 480p и обычных сайтов)';
+            }
+
+            let upScore = 0;
+            let upNote = 'Очень низкая (медленная отправка данных)';
+            if (up >= 15) {
+                upScore = 3;
+                upNote = 'Высокая (быстрая отправка файлов)';
+            } else if (up >= 4) {
+                upScore = 2;
+                upNote = 'Нормальная (комфортно для видеозвонков и фото)';
+            } else if (up >= 0.8) {
+                upScore = 1;
+                upNote = 'Низкая (достаточно для мессенджеров)';
+            }
+
+            let pingScore = 0;
+            let pingNote = 'Высокая задержка (заметны тормоза при открытии)';
+            if (ping <= 55) {
+                pingScore = 3;
+                pingNote = 'Хороший отклик (без задержек)';
+            } else if (ping <= 105) {
+                pingScore = 2;
+                pingNote = 'Средний отклик (стабильно для видео и сайтов)';
+            } else if (ping <= 180) {
+                pingScore = 1;
+                pingNote = 'Повышенная задержка';
+            }
+
+            // Взвешенная сумма всех 3 показателей (55% вход, 25% выход, 20% пинг)
+            const totalScore = downScore * 0.55 + upScore * 0.25 + pingScore * 0.20;
+
+            let gradeClass = 'grade-ideal';
+            let label = 'Идеальный интернет';
+            let text = 'Идеальный интернет. Можно комфортно смотреть видео в 2К/4К';
+
+            if (totalScore < 0.75) {
+                gradeClass = 'grade-bad';
+                label = 'Ужасный интернет';
+                text = 'Ужасный интернет. Можно смотреть видео в качестве 144p и просматривать текстовые страницы';
+            } else if (totalScore < 1.55) {
+                gradeClass = 'grade-poor';
+                label = 'Плохой интернет';
+                text = 'Плохой интернет. Можно смотреть видео в 480p и открывать многие сайты.';
+            } else if (totalScore < 2.35) {
+                gradeClass = 'grade-normal';
+                label = 'Нормальный интернет';
+                text = 'Нормальный интернет. Можно комфортно смотреть видео в 720p/1080p и открывать все сайты';
+            }
+
+            return {
+                totalScore,
+                gradeClass,
+                label,
+                text,
+                rows: [
+                    { name: 'Входящая скорость', value: `${formatSpeed(down)} Мбит/с`, score: `${downScore}/3`, note: downNote },
+                    { name: 'Исходящая скорость', value: `${formatSpeed(up)} Мбит/с`, score: `${upScore}/3`, note: upNote },
+                    { name: 'Пинг (задержка)', value: `${ping} мс`, score: `${pingScore}/3`, note: pingNote }
+                ]
+            };
+        }
+
+        function showVerdict(down, up, ping) {
+            const res = evaluateConnectionQuality(down, up, ping);
+            verdictCard.className = `verdict-card visible ${res.gradeClass}`;
+            verdictIcon.textContent = res.gradeClass === 'grade-bad' ? '!' : 'i';
+            verdictTitle.textContent = `${res.label} (общий балл: ${res.totalScore.toFixed(2)} из 3.00)`;
+            verdictSubtitle.textContent = res.text;
+
+            verdictTableBody.innerHTML = res.rows.map(r => `
+                <tr>
+                    <td>${r.name}</td>
+                    <td class="val-highlight">${r.value}</td>
+                    <td><span class="score-pill">${r.score}</span> ${r.note}</td>
+                </tr>
+            `).join('');
+        }
+
+        function showErrorVerdict(message) {
+            statusDot.className = 'status-dot error';
+            statusText.textContent = 'Ошибка подключения';
+            livePhase.textContent = 'Не удалось выполнить замер';
+            liveHint.textContent = 'Проверьте интернет-соединение и попробуйте снова.';
+            errorBox.textContent = `Ошибка при обращении к серверу измерения: ${message}. Проверьте стабильность подключения к интернету и повторите тест.`;
+            errorBox.classList.add('visible');
+        }
+
+        async function runSpeedTest() {
+            if (isRunning) return;
+            isRunning = true;
+            startBtn.disabled = true;
+            startBtn.textContent = 'Идёт проверка...';
+
+            errorBox.classList.remove('visible');
+            verdictCard.classList.remove('visible');
+
+            [cardDownload, cardUpload, cardPing].forEach(c => c.classList.remove('active', 'done'));
+            badgeDownload.textContent = 'Ожидание';
+            badgeUpload.textContent = 'Ожидание';
+            badgePing.textContent = 'Ожидание';
+            valDownload.textContent = '—';
+            valUpload.textContent = '—';
+            valPing.textContent = '—';
+            jitterVal.textContent = '— мс';
+            setProgress(0);
+
+            statusDot.className = 'status-dot busy';
+
+            try {
+                const down = await measureDownload();
+                await new Promise(r => setTimeout(r, 300));
+
+                const up = await measureUpload();
+                await new Promise(r => setTimeout(r, 300));
+
+                const pingStats = await measurePing();
+
+                setProgress(100);
+                statusDot.className = 'status-dot';
+                statusText.textContent = 'Проверка завершена';
+                livePhase.textContent = 'Все три этапа успешно завершены';
+                liveHint.textContent = 'Ниже приведена подробная оценка вашего интернет-соединения.';
+
+                lastResults = {
+                    download: `${formatSpeed(down)} Мбит/с`,
+                    upload: `${formatSpeed(up)} Мбит/с`,
+                    ping: `${pingStats.ping} мс (джиттер ${pingStats.jitter.toFixed(1)} мс)`,
+                    testId: 'HK-' + Math.random().toString(36).substring(2, 10).toUpperCase()
+                };
+                renderDiagnostics();
+                showVerdict(down, up, pingStats.ping);
+            } catch (err) {
+                showErrorVerdict(err.message || 'Сетевой сбой');
+            } finally {
+                isRunning = false;
+                startBtn.disabled = false;
+                startBtn.textContent = 'Повторить проверку';
+            }
+        }
+
+        // Реальная диагностика браузера, экрана и системы
+        function getDiagnosticsRows() {
+            const now = new Date();
+            const tzOffsetMin = -now.getTimezoneOffset();
+            const sign = tzOffsetMin >= 0 ? '+' : '-';
+            const absMin = Math.abs(tzOffsetMin);
+            const tzFormatted = `UTC ${sign}${String(Math.floor(absMin / 60)).padStart(2, '0')}:${String(absMin % 60).padStart(2, '0')}`;
+            const tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+
+            const dpr = window.devicePixelRatio || 1;
+            const physW = Math.round(window.screen.width * dpr);
+            const physH = Math.round(window.screen.height * dpr);
+
+            return [
+                ['Домен / адрес страницы', window.location.href],
+                ['Дата и время', `${now.toLocaleDateString('ru-RU')} ${now.toLocaleTimeString('ru-RU')}`],
+                ['Часовой пояс', `${tzFormatted}${tzName ? ' (' + tzName + ')' : ''}`],
+                ['Входящее соединение', lastResults.download],
+                ['Исходящее соединение', lastResults.upload],
+                ['Пинг до Москвы', lastResults.ping],
+                ['ID измерения', lastResults.testId],
+                ['Разрешение экрана', `${window.screen.width} × ${window.screen.height} пикс. (физическое: ${physW} × ${physH})`],
+                ['Доступная область экрана', `${window.screen.availWidth} × ${window.screen.availHeight} пикс.`],
+                ['Размер окна браузера', `${window.innerWidth} × ${window.innerHeight} пикс.`],
+                ['Масштаб экрана (DPR)', `${dpr}x (${Math.round(dpr * 100)}%)`],
+                ['Глубина цвета', `${window.screen.colorDepth} бит`],
+                ['Логических ядер CPU', navigator.hardwareConcurrency ? `${navigator.hardwareConcurrency}` : 'недоступно'],
+                ['Оперативная память (RAM)', navigator.deviceMemory ? `~${navigator.deviceMemory} ГБ` : 'недоступно'],
+                ['Онлайн-статус браузера', navigator.onLine ? 'в сети (online)' : 'офлайн'],
+                ['Поддержка Cookie', navigator.cookieEnabled ? 'да' : 'нет'],
+                ['language', navigator.language || 'не определен'],
+                ['languages', Array.isArray(navigator.languages) ? navigator.languages.join(', ') : 'не определено'],
+                ['platform', navigator.platform || 'не определена'],
+                ['product / productSub', `${navigator.product || '—'} / ${navigator.productSub || '—'}`],
+                ['vendor', navigator.vendor || 'не определен'],
+                ['userAgent', navigator.userAgent]
+            ];
+        }
+
+        function renderDiagnostics() {
+            const rows = getDiagnosticsRows();
+            diagGrid.innerHTML = rows.map(([key, val]) => `
+                <div class="diag-row">
+                    <div class="diag-key">${key}</div>
+                    <div class="diag-val">${val}</div>
+                </div>
+            `).join('');
+        }
+
+        copyDiagBtn.addEventListener('click', () => {
+            const text = getDiagnosticsRows().map(([k, v]) => `${k}: ${v}`).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+
+            const orig = copyDiagBtn.textContent;
+            copyDiagBtn.textContent = 'Скопировано ✓';
+            setTimeout(() => { copyDiagBtn.textContent = orig; }, 1800);
+        });
+
+        startBtn.addEventListener('click', runSpeedTest);
+        renderDiagnostics();
+        setInterval(renderDiagnostics, 1000);
+    </script>
+</body>
+</html>
